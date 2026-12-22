@@ -14,12 +14,20 @@
 [import work::andycarpenter::mdsd::m2t::waf::symfony::names/]
 
 
-[query private entitiesUsed(service : Service) : Sequence(Entity)
+[query private entitiesUsed(service : Service) : Sequence(Classifier)
 	= service.operations
 		->collect(o | o.parameters)
 		->select(p | not p.dataType.oclIsUndefined())
-		->select(p | p.dataType.oclIsKindOf(Entity))
-		->collect(p | p.dataType).oclAsType(Entity)
+		->select(p | p.dataType.oclIsTypeOf(EnumerationType) or p.dataType.oclIsTypeOf(Entity))
+		->collect(p | p.dataType)
+		->union(
+			service.operations
+				->select(o | o.resultCardinality <> OperationCardinality::Zero
+					and o.resultType = OperationResultTypes::Classifier)
+				->select(o | not o.classifier.oclIsUndefined())
+				->select(o | o.classifier.oclIsKindOf(Entity))
+				->collect(o | o.classifier).oclAsType(Entity)
+			)
 		->asSet()
 		->asSequence()
 		->sortedBy(e | e.name)
@@ -31,8 +39,10 @@
 <?php
 namespace [service.serviceNamespace()/];
 
-[for (entity : Entity | service.entitiesUsed())]
-use [entity.modelsNamespace()/]\[entity.modelClassName()/];
+[for (classifier : Classifier | service.entitiesUsed())]
+use [classifier.modelsNamespace()/]\[if (classifier.oclIsTypeOf(EnumerationType))]
+[classifier.oclAsType(EnumerationType).modelClassName()/][else]
+[classifier.oclAsType(Entity).modelClassName()/][/if];
 [/for]
 [for (repository : Repository | service.requires)]
 use [repository.repositoriesNamespace()/]\[repository.repositoryClassName()/];

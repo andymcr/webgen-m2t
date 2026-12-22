@@ -129,7 +129,7 @@ public function [deleteAction.actionName()/]([action.actionMethodFormals()/]): R
 [let unit : DynamicUnit = action.parentUnit()]
 /**
 [if (operationAction.operation.resultCardinality <> OperationCardinality::Zero)]
- * @return [operationAction.actionMethodType()/]
+ * @return [operationAction.operation.actionMethodType()/]
 [/if]
 
  */
@@ -137,7 +137,7 @@ public function [deleteAction.actionName()/]([action.actionMethodFormals()/]): R
 [operationAction.securityAnnotation()/]
 [/if]
 [operationAction.routeAttribute(operationAction.uriElement)/]
-public function [operationAction.actionName()/]([unit.actionMethodFormals()/]): [operationAction.actionMethodType()/]
+public function [operationAction.actionName()/]([unit.actionMethodFormals()/]): [operationAction.operation.actionMethodType()/]
 {
 }
 [/let]
@@ -150,7 +150,7 @@ public function [operationAction.actionName()/]([unit.actionMethodFormals()/]): 
 [let unit : DynamicUnit = operationAction.parentUnit()]
 /**
 [if (operationAction.operation.resultCardinality <> OperationCardinality::Zero)]
- * @return [operationAction.actionMethodType()/]
+ * @return [operationAction.operation.actionMethodType()/]
 [/if]
  */
 [if (operationAction.isAuthorised())]
@@ -163,7 +163,7 @@ public function [operationAction.actionName()/]([unit.actionMethodFormals()/]): 
 [else]
 [operationAction.routeGeneralAttribute()/]
 [/if]
-public function [operationAction.actionName()/]([action.actionMethodFormals()/]): [operationAction.actionMethodType()/]
+public function [operationAction.actionName()/]([action.actionMethodFormals()/]): [operationAction.operation.actionMethodType()/]
 {
 [if (not operationAction.operation.oclIsUndefined())]
     [operationAction.actionMethodBody()/]
@@ -173,12 +173,12 @@ public function [operationAction.actionName()/]([action.actionMethodFormals()/])
 [/let]
 [/template]
 
-[template private actionMethodType(operationAction : OperationAction) post(trim())]
-[if (operationAction.operation.resultCardinality = OperationCardinality::Optional)]
-?[/if][if (operationAction.operation.resultType = OperationResultTypes::Response)]
-Response[elseif (operationAction.operation.resultType = OperationResultTypes::File)]
-BinaryFileResponse[elseif (operationAction.operation.resultType = OperationResultTypes::Classifier)]
-[operationAction.operation.classifier.name/][else][operationAction.operation.externalType/][/if]
+[template private actionMethodType(operation : BusinessOperation) post(trim())]
+[if (operation.resultCardinality = OperationCardinality::Optional)]
+?[/if][if (operation.resultType = OperationResultTypes::Response)]
+Response[elseif (operation.resultType = OperationResultTypes::File)]
+BinaryFileResponse[elseif (operation.resultType = OperationResultTypes::Classifier)]
+[operation.classifier.name/][else][operation.externalType/][/if]
 [/template]
 
 [template private actionMethodBody(action : OperationAction)
