@@ -128,21 +128,17 @@ public function [deleteAction.actionName()/]([action.actionMethodFormals()/]): R
 [let operationAction : OperationAction = action.oclAsType(OperationAction)]
 [let unit : DynamicUnit = action.parentUnit()]
 /**
- * @return [if (operationAction.operation.resultType = OperationResultTypes::None)]
-Response[else]BinaryFileResponse[/if]
+[if (operationAction.operation.resultCardinality <> OperationCardinality::Zero)]
+ * @return [operationAction.actionMethodType()/]
+[/if]
 
  */
 [if (operationAction.isAuthorised())]
 [operationAction.securityAnnotation()/]
 [/if]
 [operationAction.routeAttribute(operationAction.uriElement)/]
-public function [operationAction.actionName()/]([unit.actionMethodFormals()/]): [if (operationAction.operation.resultType = OperationResultTypes::None)]
-Response[else]BinaryFileResponse[/if]
-
+public function [operationAction.actionName()/]([unit.actionMethodFormals()/]): [operationAction.actionMethodType()/]
 {
-[if (operationAction.operation.resultType = OperationResultTypes::None)]
-[elseif (operationAction.operation.resultType = OperationResultTypes::File)]
-[/if]
 }
 [/let]
 [/let]
@@ -153,9 +149,9 @@ Response[else]BinaryFileResponse[/if]
 [let operationAction : OperationAction = action.oclAsType(OperationAction)]
 [let unit : DynamicUnit = operationAction.parentUnit()]
 /**
- * @return [if (operationAction.operation.resultType = OperationResultTypes::None)]
-Response[else]BinaryFileResponse[/if]
-
+[if (operationAction.operation.resultCardinality <> OperationCardinality::Zero)]
+ * @return [operationAction.actionMethodType()/]
+[/if]
  */
 [if (operationAction.isAuthorised())]
 [operationAction.securityAnnotation()/]
@@ -167,9 +163,7 @@ Response[else]BinaryFileResponse[/if]
 [else]
 [operationAction.routeGeneralAttribute()/]
 [/if]
-public function [operationAction.actionName()/]([action.actionMethodFormals()/]): [if (operationAction.operation.resultType = OperationResultTypes::None)]
-Response[else]BinaryFileResponse[/if]
-
+public function [operationAction.actionName()/]([action.actionMethodFormals()/]): [operationAction.actionMethodType()/]
 {
 [if (not operationAction.operation.oclIsUndefined())]
     [operationAction.actionMethodBody()/]
@@ -179,8 +173,16 @@ Response[else]BinaryFileResponse[/if]
 [/let]
 [/template]
 
+[template private actionMethodType(operationAction : OperationAction) post(trim())]
+[if (operationAction.operation.resultCardinality = OperationCardinality::Optional)]
+?[/if][if (operationAction.operation.resultType = OperationResultTypes::Response)]
+Response[elseif (operationAction.operation.resultType = OperationResultTypes::File)]
+BinaryFileResponse[elseif (operationAction.operation.resultType = OperationResultTypes::Classifier)]
+[operationAction.operation.classifier.name/][else][operationAction.operation.externalType/][/if]
+[/template]
+
 [template private actionMethodBody(action : OperationAction)
-	? (action.operation.resultType = OperationResultTypes::None) post(trim())]
+	? (action.operation.resultCardinality = OperationCardinality::Zero) post(trim())]
 [if (action.oclIsTypeOf(GeneralOperationAction))]
 	[if (action.hasSuccessMessage() and action.hasFailureMessage() or action.hasFailureMessage())]
 $result = [/if]$[action.operation.partOf.instanceName()/]->[action.operation.methodName()/]();
@@ -222,13 +224,13 @@ return $response;
 [action.loadContainer()/]
 	[/if]
 $file = $[action.operation.partOf.instanceName()/]->[action.operation.methodName()/]([action.instanceVariable()/]);
-	[if (action.operation.resultMimeType.oclIsUndefined())]
+	[if (action.operation.fileMimeType.oclIsUndefined())]
 return $this->file($file, [action.filename()/][if (not action.operation.fileExtension.oclIsUndefined())]
  . '.[action.operation.fileExtension/]'[/if])
 	[else]
 $response = $this->file($file, [action.filename()/][if (not action.operation.fileExtension.oclIsUndefined())]
  . '.[action.operation.fileExtension/]'[/if]);
-$response->headers->set('Content-Type', '[action.operation.resultMimeType/]');
+$response->headers->set('Content-Type', '[action.operation.fileMimeType/]');
 return $response;
 	[/if]
 [/if]

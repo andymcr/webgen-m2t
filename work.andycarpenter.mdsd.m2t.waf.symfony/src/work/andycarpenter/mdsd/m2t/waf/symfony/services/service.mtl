@@ -156,17 +156,29 @@ class [service.serviceClassName()/]
 [for (parameter : FormalParameter | operation.parameters)]
  * @param [parameter.implementationType()/] $[parameter.name/][if (parameter.description <> '')] [parameter.description/][/if]
 [/for]
-[if (operation.resultType = OperationResultTypes::File)]
- * @return String
+[if (operation.resultCardinality <> OperationCardinality::Zero)]
+ * @return [operation.operationMethodType()/]
 [/if]
  */
-public function [operation.methodName()/]([operation.formalParameters()/]): [if (operation.resultType = OperationResultTypes::File)]
-String[else]void[/if]
-
+public function [operation.methodName()/]([operation.formalParameters()/]): [operation.operationMethodType()/]
 {
     // [protected ('operation.'.concat(operation.methodName()))]
     // [/protected]
 }
+[/template]
+
+[template private operationMethodType(operation : BusinessOperation) post(trim())]
+[if (operation.resultCardinality = OperationCardinality::Zero)]
+void
+[elseif (operation.resultCardinality = OperationCardinality::Many)]
+array
+[else]
+[if (operation.resultCardinality = OperationCardinality::Optional)]
+?[/if][if (operation.resultType = OperationResultTypes::Response)]
+Response[elseif (operation.resultType = OperationResultTypes::File)]
+String[elseif (operation.resultType = OperationResultTypes::Classifier)]
+[operation.classifier.name/][else][operation.externalType/][/if]
+[/if]
 [/template]
 
 [template private formalParameters(operation : BusinessOperation) post(trim())]
