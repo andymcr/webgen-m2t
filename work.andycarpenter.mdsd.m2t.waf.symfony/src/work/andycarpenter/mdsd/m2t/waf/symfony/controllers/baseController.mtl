@@ -128,7 +128,8 @@ public function [deleteAction.actionName()/]([action.actionMethodFormals()/]): R
 [let operationAction : OperationAction = action.oclAsType(OperationAction)]
 [let unit : DynamicUnit = action.parentUnit()]
 /**
-[if (operationAction.operation.resultCardinality <> OperationCardinality::Zero)]
+[if (operationAction.operation.resultCardinality <> OperationCardinality::Zero
+	or operationAction.operation.resultType = OperationResultTypes::Response)]
  * @return [operationAction.operation.actionMethodType()/]
 [/if]
 
@@ -149,7 +150,8 @@ public function [operationAction.actionName()/]([unit.actionMethodFormals()/]): 
 [let operationAction : OperationAction = action.oclAsType(OperationAction)]
 [let unit : DynamicUnit = operationAction.parentUnit()]
 /**
-[if (operationAction.operation.resultCardinality <> OperationCardinality::Zero)]
+[if (operationAction.operation.resultCardinality <> OperationCardinality::Zero
+	or operationAction.operation.resultType = OperationResultTypes::Response)]
  * @return [operationAction.operation.actionMethodType()/]
 [/if]
  */
@@ -182,7 +184,7 @@ BinaryFileResponse[elseif (operation.resultType = OperationResultTypes::Classifi
 [/template]
 
 [template private actionMethodBody(action : OperationAction)
-	? (action.operation.resultCardinality = OperationCardinality::Zero) post(trim())]
+	? (action.operation.resultType = OperationResultTypes::Response) post(trim())]
 [if (action.oclIsTypeOf(GeneralOperationAction))]
 	[if (action.hasSuccessMessage() and action.hasFailureMessage() or action.hasFailureMessage())]
 $result = [/if]$[action.operation.partOf.instanceName()/]->[action.operation.methodName()/]();
